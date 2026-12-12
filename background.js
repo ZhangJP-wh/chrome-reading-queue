@@ -7,8 +7,8 @@
  * markRead / markUnread / setRead flip read state without opening a tab.
  * Read + starred items keep starred:true and show only under 历史队列.
  * Toolbar: when that tab's URL is an unread queue item, the action icon's
- *   document is fluorescent red (#ff1744) and the top-right check is
- *   fluorescent green (#39ff14). No ring. Match is normalizeUrl (hash stripped)
+ *   document is fluorescent red (#ff1744) and the check above the list bars
+ *   is fluorescent green (#39ff14). No bookmark, no ring. Match is normalizeUrl
  *   and unread only. The numeric badge stays global blue (#2563eb). Other tabs
  *   keep the default icon; leaving the URL, marking read, or removing the item
  *   restores it.
@@ -376,7 +376,7 @@ const ACTION_ICON_DEFAULT = {
   128: 'icons/icon128.png'
 };
 
-/** Fluorescent-red document (#ff1744) with a #39ff14 check in the top-right. */
+/** Fluorescent-red document (#ff1744) with a #39ff14 check above the list bars. */
 const ACTION_ICON_IN_UNREAD = {
   16: 'icons/icon16-in-unread.png',
   32: 'icons/icon32-in-unread.png',

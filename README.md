@@ -15,8 +15,8 @@ Chrome / Edge extension: right-click a **link** or the **current page** into a r
   Closing a queue tab opens the next unread
 - ★ 星标收藏；顶部「未读队列 / 星标队列 / 历史队列」，可标为已读或未读  
   ★ Star favorites; **未读 / 星标 / 历史** tabs; mark read or unread without opening a tab
-- 当前标签已在未读队列时，工具栏图标是荧光红底，右上角是荧光绿勾（未读数字徽章仍是蓝色）  
-  When this tab is already unread, the toolbar icon has a fluorescent-red background and a fluorescent-green check at the top-right (blue count badge stays)
+- 当前标签已在未读队列时，工具栏图标是荧光红底，列表条上方是荧光绿勾；图标上没有黄书签（未读数字徽章仍是蓝色）  
+  When this tab is already unread, the toolbar icon has a fluorescent-red background and a fluorescent-green check above the list bars; the icon has no yellow bookmark (blue count badge stays)
 - ☰ 拖拽排序；最新加入的在最上面  
   ☰ Drag to reorder; newest cards stay on top
 
@@ -105,7 +105,7 @@ See also [`AGENT_INSTALL.md`](./AGENT_INSTALL.md).
 | 补全标题：网络静默（不开标签、不抢前台） | Title fill: silent network (no tabs / no focus steal) |
 | 卡片「复制链接」一键复制完整 URL | Card **复制链接** copies full URL |
 | **不会**为取标题抢前台或自动播视频 | **No** focus-steal / autoplay just to fetch titles |
-| 当前页网址已在**未读**队列时，工具栏图标保持荧光红底（`#ff1744`），右上角勾为荧光绿（`#39ff14`）；白条和浅黄书签还在，没有红圈。只这一标签；已读/历史不显示。未读数量徽章仍在右下、蓝底 | When this tab’s URL is **unread**, the toolbar icon keeps the fluorescent-red background (`#ff1744`) and the top-right check is fluorescent green (`#39ff14`). White bars and the pale yellow bookmark stay; no ring. That tab only; read/history does not. Blue unread-count badge stays bottom-right |
+| 当前页网址已在**未读**队列时，工具栏图标是荧光红底（`#ff1744`），荧光绿勾（`#39ff14`）在白色列表条上方；图标没有黄书签。只这一标签；已读/历史不显示。未读数量徽章仍在右下、蓝底 | When this tab’s URL is **unread**, the toolbar icon is fluorescent red (`#ff1744`) with a fluorescent-green check (`#39ff14`) above the white list bars. The icon has no yellow bookmark. That tab only; read/history does not. Blue unread-count badge stays bottom-right |
 
 ---
 
@@ -166,8 +166,8 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 ## v2.1.8 变更 / Changelog
 
-- 在 2.1.7 的荧光红底上，右上角的勾从白色改成荧光绿（`#39ff14`）。红底、白色列表条、浅黄书签角和圆角外形都不变。未读数量徽章仍是蓝色 `#2563eb`。没有未读标记的默认图标不变  
-  On the v2.1.7 fluorescent-red background, the top-right check changes from white to fluorescent green (`#39ff14`). The red background, white list bars, pale yellow bookmark, and rounded shape stay the same. The unread-count badge stays blue `#2563eb`. Default icons without the unread mark are unchanged
+- 未读图标仍是荧光红底（`#ff1744`），勾仍是荧光绿（`#39ff14`），并改到白色列表条上方，读作盖在列表上的勾。默认图标和未读图标都去掉浅黄书签角，原位置恢复成各自的底色（默认蓝 `#2563eb`，未读荧光红）。白色列表条保持完整。未读数量徽章仍是蓝色 `#2563eb`  
+  The unread icon stays fluorescent red (`#ff1744`) with a fluorescent-green check (`#39ff14`), now placed above the white list bars so it reads as a check on the list. The pale yellow bookmark is removed from both the default and unread icons; that corner returns to the icon’s own background (default blue `#2563eb`, unread fluorescent red). The white list bars stay intact. The unread-count badge stays blue `#2563eb`
 
 ### v2.1.7
 
