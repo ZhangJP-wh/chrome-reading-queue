@@ -5,7 +5,7 @@ Chrome / Edge 扩展：右键把**链接**或**当前页面**加入阅读队列�
 Chrome / Edge extension: right-click a **link** or the **current page** into a reading queue; closing a queue tab opens the next one so you don’t open dozens of tabs at once.
 
 **仓库 / Repo:** https://github.com/ZhangJP-wh/chrome-reading-queue  
-**版本 / Version:** **2.1.4**（见 `manifest.json`）
+**版本 / Version:** **2.1.5**（见 `manifest.json`）
 
 ### 一句话场景 / What it’s for
 
@@ -15,8 +15,8 @@ Chrome / Edge extension: right-click a **link** or the **current page** into a r
   Closing a queue tab opens the next unread
 - ★ 星标收藏；顶部「未读队列 / 星标队列 / 历史队列」，可标为已读或未读  
   ★ Star favorites; **未读 / 星标 / 历史** tabs; mark read or unread without opening a tab
-- 当前标签已在未读队列时，工具栏图标右上角出现粗荧光绿勾（未读数字徽章仍是蓝色）  
-  A thick fluorescent-green check appears on the toolbar icon when this tab is already unread (blue count badge stays)
+- 当前标签已在未读队列时，工具栏图标右上角出现粗荧光红勾（未读数字徽章仍是蓝色）  
+  A thick fluorescent-red check appears on the toolbar icon when this tab is already unread (blue count badge stays)
 - ☰ 拖拽排序；最新加入的在最上面  
   ☰ Drag to reorder; newest cards stay on top
 
@@ -105,7 +105,7 @@ See also [`AGENT_INSTALL.md`](./AGENT_INSTALL.md).
 | 补全标题：网络静默（不开标签、不抢前台） | Title fill: silent network (no tabs / no focus steal) |
 | 卡片「复制链接」一键复制完整 URL | Card **复制链接** copies full URL |
 | **不会**为取标题抢前台或自动播视频 | **No** focus-steal / autoplay just to fetch titles |
-| 当前页网址已在**未读**队列时，工具栏图标右上角叠加粗荧光绿勾（只这一标签；已读/历史不显示）。未读数量徽章仍在右下、蓝底 | Thick fluorescent-green check on the toolbar icon (top-right) when this tab’s URL is **unread** in the queue — that tab only; read/history does not. Blue unread-count badge stays bottom-right |
+| 当前页网址已在**未读**队列时，工具栏图标右上角叠加粗荧光红勾（只这一标签；已读/历史不显示）。未读数量徽章仍在右下、蓝底 | Thick fluorescent-red check on the toolbar icon (top-right) when this tab’s URL is **unread** in the queue — that tab only; read/history does not. Blue unread-count badge stays bottom-right |
 
 ---
 
@@ -164,7 +164,12 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 ---
 
-## v2.1.4 变更 / Changelog
+## v2.1.5 变更 / Changelog
+
+- 当前标签的网址已在**未读**队列时，工具栏图标右上角的粗勾从荧光绿（`#39ff14`）改为荧光红（`#ff1744`）。勾的形状、粗细、大小和右上角位置不变。蓝色文档、白色列表条、浅黄书签角都不改；未读数量徽章仍是蓝色 `#2563eb`  
+  When this tab’s URL is already an **unread** item, the thick check at the top-right of the toolbar icon changes from fluorescent green (`#39ff14`) to fluorescent red (`#ff1744`). Shape, thickness, size, and top-right placement stay the same. The blue document, white list bars, and pale yellow bookmark are unchanged; the unread-count badge stays blue `#2563eb`
+
+### v2.1.4
 
 - `chrome://extensions` 错误页不再出现「Unchecked runtime.lastError: Cannot create item with duplicate id rq-add-link」或「… rq-add-page」。服务工作线程启动、扩展安装/更新（`onInstalled`）和浏览器启动（`onStartup`）可能叠在一起注册右键菜单；现在按顺序「先全部移除、再创建」，并在回调里同步读掉 `runtime.lastError`（与 2.1.3 关标签的处理同一方式）。菜单不变：右键链接 →「将此链接加入到阅读队列」；右键页面或框架 →「将当前页加入到阅读队列」  
   The extension error page no longer shows `Unchecked runtime.lastError: Cannot create item with duplicate id rq-add-link` or `rq-add-page`. Service-worker startup, install/update (`onInstalled`), and browser startup (`onStartup`) can register context menus on top of each other; registration now runs one at a time (remove all, then create) and reads `runtime.lastError` synchronously in the callback (same approach as the 2.1.3 closed-tab fix). Menus are unchanged: right-click a link → 「将此链接加入到阅读队列」; right-click a page or frame → 「将当前页加入到阅读队列」
@@ -173,8 +178,8 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 - 关闭或切换标签时，扩展错误页不再出现「Unchecked runtime.lastError: No tab with id」。图标刷新（`chrome.action.setIcon`）、核对仍打开的队列标签（`chrome.tabs.get`）、从已打开页面取标题（`chrome.scripting.executeScript`）若赶上标签已经关掉，会在回调里读掉 `runtime.lastError` 并安静跳过  
   Closing or switching tabs no longer leaves `Unchecked runtime.lastError: No tab with id` on the extension error page. Icon refresh (`chrome.action.setIcon`), active-queue checks (`chrome.tabs.get`), and title reads from an open page (`chrome.scripting.executeScript`) consume `runtime.lastError` in the callback and skip a tab that is already gone
-- 还开着的标签：未读绿勾、蓝色数量徽章、关掉队列页后打开下一条，行为与 2.1.2 相同  
-  For tabs that are still open, the unread green check, blue count badge, and open-next-on-close stay the same as 2.1.2
+- 还开着的标签：未读勾、蓝色数量徽章、关掉队列页后打开下一条，行为与 2.1.2 相同  
+  For tabs that are still open, the unread check, blue count badge, and open-next-on-close stay the same as 2.1.2
 
 ### v2.1.2
 
@@ -198,8 +203,8 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 ### v2.1.0
 
-- 当前标签的网址已在**未读**队列时，工具栏图标右上角叠加一枚粗荧光绿勾（`#39ff14`，画在蓝色文档图标上）。未读数量徽章不变：仍用 `setBadgeText`，背景保持蓝色 `#2563eb`  
-  When the active tab’s URL is already an **unread** item, the toolbar icon shows a thick fluorescent-green check (`#39ff14`) at the top-right of the blue document. The unread count badge is unchanged (`setBadgeText`, blue `#2563eb`)
+- 当前标签的网址已在**未读**队列时，工具栏图标右上角叠加一枚粗勾（2.1.0 引入时为荧光绿 `#39ff14`，2.1.5 起为荧光红 `#ff1744`；画在蓝色文档图标上）。未读数量徽章不变：仍用 `setBadgeText`，背景保持蓝色 `#2563eb`  
+  When the active tab’s URL is already an **unread** item, the toolbar icon shows a thick check at the top-right of the blue document (fluorescent green `#39ff14` in 2.1.0; fluorescent red `#ff1744` from 2.1.5). The unread count badge is unchanged (`setBadgeText`, blue `#2563eb`)
 - 只按 `normalizeUrl`（去掉 hash）比较，并且只匹配 `read !== true`。切到别的标签、标为已读、或从队列移除后，该标签恢复原来的图标；其它标签不受影响  
   Comparison uses `normalizeUrl` (hash stripped) and unread items only. Switching tabs, marking read, or removing the item restores that tab’s normal icon. Other tabs stay as they are
 

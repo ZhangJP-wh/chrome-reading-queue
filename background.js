@@ -1,12 +1,12 @@
 /**
- * Reading Queue v2.1.4
+ * Reading Queue v2.1.5
  * Link context: enqueue that link (prefer visible linkText / card title).
  * Page/frame context: enqueue current tab (tab.url + tab.title) — no network if title strong.
  * Silent network fetch only for weak titles. No focus steal, no autoplay tabs.
  * Popup tabs: 未读队列 (unread only), 星标队列 (unread + starred), 历史队列 (read only).
  * markRead / markUnread / setRead flip read state without opening a tab.
  * Read + starred items keep starred:true and show only under 历史队列.
- * Toolbar: tab-specific action icon gets a thick fluorescent-green check (top-right)
+ * Toolbar: tab-specific action icon gets a thick fluorescent-red check (top-right)
  *   when that tab's URL is an unread queue item. Match is normalizeUrl (hash stripped)
  *   and unread only. The numeric badge stays global blue (#2563eb). Other tabs keep
  *   the default icon; leaving the URL, marking read, or removing the item restores it.
@@ -374,7 +374,7 @@ const ACTION_ICON_DEFAULT = {
   128: 'icons/icon128.png'
 };
 
-/** Same blue document with a thick #39ff14 check in the top-right. */
+/** Same blue document with a thick #ff1744 check in the top-right. */
 const ACTION_ICON_IN_UNREAD = {
   16: 'icons/icon16-in-unread.png',
   32: 'icons/icon32-in-unread.png',
