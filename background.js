@@ -1,16 +1,16 @@
 /**
- * Reading Queue v2.1.6
+ * Reading Queue v2.1.7
  * Link context: enqueue that link (prefer visible linkText / card title).
  * Page/frame context: enqueue current tab (tab.url + tab.title) — no network if title strong.
  * Silent network fetch only for weak titles. No focus steal, no autoplay tabs.
  * Popup tabs: 未读队列 (unread only), 星标队列 (unread + starred), 历史队列 (read only).
  * markRead / markUnread / setRead flip read state without opening a tab.
  * Read + starred items keep starred:true and show only under 历史队列.
- * Toolbar: tab-specific action icon gets only a thick fluorescent-red check
- *   (top-right, no ring) when that tab's URL is an unread queue item.
- *   Match is normalizeUrl (hash stripped) and unread only. The numeric badge
- *   stays global blue (#2563eb). Other tabs keep the default icon; leaving the
- *   URL, marking read, or removing the item restores it.
+ * Toolbar: when that tab's URL is an unread queue item, the action icon's
+ *   blue document turns fluorescent red (#ff1744) and the top-right check
+ *   turns white. No ring. Match is normalizeUrl (hash stripped) and unread
+ *   only. The numeric badge stays global blue (#2563eb). Other tabs keep the
+ *   default icon; leaving the URL, marking read, or removing the item restores it.
  * Order: storage keeps unread oldest-first (append before history) for simple FIFO layout;
  *   popup display sorts newest addedAt first within each tab's visible list.
  *   Drag-handle reorder reassigns addedAt inside that tab's visible list (same read-group).
@@ -375,7 +375,7 @@ const ACTION_ICON_DEFAULT = {
   128: 'icons/icon128.png'
 };
 
-/** Blue document plus only a thick #ff1744 check in the top-right (no ring). */
+/** Fluorescent-red document (#ff1744) with a white check in the top-right. */
 const ACTION_ICON_IN_UNREAD = {
   16: 'icons/icon16-in-unread.png',
   32: 'icons/icon32-in-unread.png',
