@@ -5,7 +5,7 @@ Chrome / Edge 扩展：右键把**链接**或**当前页面**加入阅读队列�
 Chrome / Edge extension: right-click a **link** or the **current page** into a reading queue; closing a queue tab opens the next one so you don’t open dozens of tabs at once.
 
 **仓库 / Repo:** https://github.com/ZhangJP-wh/chrome-reading-queue  
-**版本 / Version:** **2.1.8**（见 `manifest.json`）
+**版本 / Version:** **2.1.9**（见 `manifest.json`）
 
 ### 一句话场景 / What it’s for
 
@@ -164,7 +164,12 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 ---
 
-## v2.1.8 变更 / Changelog
+## v2.1.9 变更 / Changelog
+
+- 右上角的荧光绿勾（`#39ff14`）仍在原处，不挪到列表条上方。勾和白色列表条重叠的地方，绿勾盖在白条前面，不再被白条切断。荧光红底（`#ff1744`）不变。默认图标和未读图标都没有黄书签  
+  The fluorescent-green check (`#39ff14`) stays in the top-right; it is not moved above the list. Where the check overlaps a white list bar, the green is drawn in front of the bar, so the bar no longer cuts the check. The fluorescent-red background (`#ff1744`) is unchanged. Default and unread icons have no yellow bookmark
+
+### v2.1.8
 
 - 未读图标仍是荧光红底（`#ff1744`），右上角勾仍是荧光绿（`#39ff14`），位置和形状与加上白勾那一版相同，不挪到列表条上方。默认图标和未读图标都去掉浅黄书签角，原位置恢复成各自的底色（默认蓝 `#2563eb`，未读荧光红）。勾和白色列表条保持完整。未读数量徽章仍是蓝色 `#2563eb`  
   The unread icon stays fluorescent red (`#ff1744`) with the fluorescent-green check (`#39ff14`) in the same top-right place and shape as the white-check version. It is not moved above the list bars. The pale yellow bookmark is removed from both the default and unread icons; that corner returns to the icon’s own background (default blue `#2563eb`, unread fluorescent red). The check and the white list bars stay intact. The unread-count badge stays blue `#2563eb`
