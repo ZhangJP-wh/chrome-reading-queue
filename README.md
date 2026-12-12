@@ -5,7 +5,7 @@ Chrome / Edge 扩展：右键把**链接**或**当前页面**加入阅读队列�
 Chrome / Edge extension: right-click a **link** or the **current page** into a reading queue; closing a queue tab opens the next one so you don’t open dozens of tabs at once.
 
 **仓库 / Repo:** https://github.com/ZhangJP-wh/chrome-reading-queue  
-**版本 / Version:** **2.1.6**（见 `manifest.json`）
+**版本 / Version:** **2.1.7**（见 `manifest.json`）
 
 ### 一句话场景 / What it’s for
 
@@ -15,8 +15,8 @@ Chrome / Edge extension: right-click a **link** or the **current page** into a r
   Closing a queue tab opens the next unread
 - ★ 星标收藏；顶部「未读队列 / 星标队列 / 历史队列」，可标为已读或未读  
   ★ Star favorites; **未读 / 星标 / 历史** tabs; mark read or unread without opening a tab
-- 当前标签已在未读队列时，工具栏图标右上角只出现一枚粗荧光红勾，没有圆圈（未读数字徽章仍是蓝色）  
-  Only a thick fluorescent-red check, with no circle, appears on the toolbar icon when this tab is already unread (blue count badge stays)
+- 当前标签已在未读队列时，工具栏图标蓝底变成荧光红，右上角是白勾（未读数字徽章仍是蓝色）  
+  When this tab is already unread, the toolbar icon’s blue background turns fluorescent red and the top-right check turns white (blue count badge stays)
 - ☰ 拖拽排序；最新加入的在最上面  
   ☰ Drag to reorder; newest cards stay on top
 
@@ -105,7 +105,7 @@ See also [`AGENT_INSTALL.md`](./AGENT_INSTALL.md).
 | 补全标题：网络静默（不开标签、不抢前台） | Title fill: silent network (no tabs / no focus steal) |
 | 卡片「复制链接」一键复制完整 URL | Card **复制链接** copies full URL |
 | **不会**为取标题抢前台或自动播视频 | **No** focus-steal / autoplay just to fetch titles |
-| 当前页网址已在**未读**队列时，工具栏图标右上角只叠加一枚粗荧光红勾，没有红圈（只这一标签；已读/历史不显示）。未读数量徽章仍在右下、蓝底 | Only a thick fluorescent-red check, with no circle, on the toolbar icon (top-right) when this tab’s URL is **unread** in the queue — that tab only; read/history does not. Blue unread-count badge stays bottom-right |
+| 当前页网址已在**未读**队列时，工具栏图标蓝底改为荧光红（`#ff1744`），右上角白勾；白条和浅黄书签还在，没有红圈。只这一标签；已读/历史不显示。未读数量徽章仍在右下、蓝底 | When this tab’s URL is **unread**, the toolbar icon background is fluorescent red (`#ff1744`) with a white check at the top-right. White bars and the pale yellow bookmark stay; no ring. That tab only; read/history does not. Blue unread-count badge stays bottom-right |
 
 ---
 
@@ -164,7 +164,12 @@ Do not use real browsing history in README/repo screenshots; demos must be redac
 
 ---
 
-## v2.1.6 变更 / Changelog
+## v2.1.7 变更 / Changelog
+
+- 当前标签已在未读队列时，工具栏图标更好认：蓝色文档底改成荧光红（`#ff1744`），右上角的勾改成白色。白色列表条和浅黄书签角仍在，不恢复红圈或深色圆盘。未读数量徽章仍是蓝色 `#2563eb`。没有勾的默认图标不变  
+  When this tab is already unread, the toolbar icon is easier to spot: the blue document background becomes fluorescent red (`#ff1744`) and the top-right check becomes white. The white list bars and pale yellow bookmark stay; the red ring and dark disc stay gone. The unread-count badge stays blue `#2563eb`. Default icons without the check are unchanged
+
+### v2.1.6
 
 - 当前标签已在未读队列时，工具栏图标右上角只保留荧光红勾（`#ff1744`）。去掉勾外面的红圈，以及红圈里面的深色圆盘；这两处恢复成原来的蓝色文档、白色列表条、浅黄书签角，或图标外面的透明。勾的形状和右上角位置不变。未读数量徽章仍是蓝色 `#2563eb`  
   When this tab is already unread, the toolbar icon keeps only the fluorescent-red check (`#ff1744`). The red ring around the check and the dark disc inside that ring are gone; those pixels are the blue document, white list bars, pale yellow bookmark, or transparency outside the icon again. The check shape and top-right placement stay the same. The unread-count badge stays blue `#2563eb`
