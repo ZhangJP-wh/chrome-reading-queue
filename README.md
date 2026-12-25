@@ -5,7 +5,7 @@ Chrome / Edge 扩展：右键把**链接**或**当前页面**加入阅读队列�
 Chrome / Edge extension: right-click a **link** or the **current page** into a reading queue; closing a queue tab opens the next one so you don’t open dozens of tabs at once.
 
 **仓库 / Repo:** https://github.com/ZhangJP-wh/chrome-reading-queue  
-**版本 / Version:** **2.1.9**（见 `manifest.json`）
+**版本 / Version:** **2.1.10**（见 `manifest.json`）
 
 ### 一句话场景 / What it’s for
 
@@ -163,6 +163,10 @@ README / 仓库配图勿使用真实浏览记录；演示图须脱敏或虚构�
 Do not use real browsing history in README/repo screenshots; demos must be redacted or fictional.
 
 ---
+
+## 2.1.10
+
+队列弹窗在窄窗口换行，放大星标、复制和删除控件。标题可用键盘打开。页签用左右方向键切换，排序手柄支持上下方向键。操作说明默认折叠。
 
 ## v2.1.9 变更 / Changelog
 
