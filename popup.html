@@ -10,17 +10,17 @@
   <header class="header">
     <div>
       <div class="tabs" role="tablist" aria-label="队列视图">
-        <button type="button" id="tabUnread" class="tab active" role="tab" aria-selected="true" data-view="unread">
+        <button type="button" id="tabUnread" class="tab active" role="tab" aria-controls="queuePanel" aria-selected="true" tabindex="0" data-view="unread">
           未读队列<span id="unreadCountBadge" class="tab-badge hidden"></span>
         </button>
-        <button type="button" id="tabStarred" class="tab tab-star" role="tab" aria-selected="false" data-view="starred">
+        <button type="button" id="tabStarred" class="tab tab-star" role="tab" aria-controls="queuePanel" aria-selected="false" tabindex="-1" data-view="starred">
           星标队列<span id="starredCountBadge" class="tab-badge hidden"></span>
         </button>
-        <button type="button" id="tabHistory" class="tab tab-history" role="tab" aria-selected="false" data-view="history">
+        <button type="button" id="tabHistory" class="tab tab-history" role="tab" aria-controls="queuePanel" aria-selected="false" tabindex="-1" data-view="history">
           历史队列<span id="historyCountBadge" class="tab-badge hidden"></span>
         </button>
       </div>
-      <p class="sub" id="statusLine">加载中…</p>
+      <p class="sub" id="statusLine" role="status">加载中…</p>
     </div>
     <label class="max-setting" title="同时打开的队列标签页上限">
       最大标签
@@ -41,12 +41,16 @@
     <button type="button" id="btnClearCurrent" class="btn danger hidden" hidden>清空当前队列</button>
   </div>
 
-  <ul id="queueList" class="queue" aria-live="polite"></ul>
+  <section id="queuePanel" role="tabpanel" aria-labelledby="tabUnread">
+  <ul id="queueList" class="queue"></ul>
   <p id="emptyHint" class="empty hidden">未读队列是空的。在链接上右键 →「加入阅读队列」。点击条目可打开为当前标签。</p>
 
-  <footer class="footer">
-    未读与星标只显示未读；点「标为已读」移入历史（不打开页面），历史里可「标为未读」。点击条目仍会打开并标为已读。点 ★ 收藏。拖动 ☰ 只在当前页签内排序。
-  </footer>
+  </section>
+
+  <details class="footer">
+    <summary>队列操作说明</summary>
+    <p>打开条目会标为已读。「标为已读」可直接移入历史，历史中也可标回未读。点 ★ 收藏。拖动排序手柄，或聚焦手柄后按 ↑ / ↓ 调整当前队列内的顺序。</p>
+  </details>
 
   <script src="popup.js"></script>
 </body>

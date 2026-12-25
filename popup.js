@@ -1,5 +1,5 @@
 /**
- * Popup for Reading Queue v2.1.9.
+ * Popup for Reading Queue.
  * Tabs: 未读队列 (unread), 星标队列 (unread + starred), 历史队列 (read).
  * 标为已读 / 标为未读 update read state and do not open a tab.
  */
@@ -125,6 +125,8 @@ function setView(view) {
     const on = currentView === name;
     el.classList.toggle('active', on);
     el.setAttribute('aria-selected', String(on));
+    el.tabIndex = on ? 0 : -1;
+    if (on) $('queuePanel').setAttribute('aria-labelledby', id);
   }
 }
 
@@ -197,7 +199,7 @@ async function refresh() {
       status += ` · ${unreadWeak.length} 条标题仍弱（可点「补全标题」）`;
     }
   }
-  $('statusLine').textContent = status;
+  if ($('statusLine').textContent !== status) $('statusLine').textContent = status;
 
   function setBadge(el, n) {
     if (!el) return;
@@ -219,7 +221,13 @@ async function refresh() {
 
   const list = $('queueList');
   const empty = $('emptyHint');
-  list.innerHTML = '';
+  if (document.body.classList.contains('is-reordering')) return;
+  const active = document.activeElement;
+  const activeItem = active.closest('.item');
+  const focusedId = activeItem?.dataset.id;
+  const focusedAction = activeItem ? active.dataset.act : null;
+  const focusIndex = activeItem ? Array.from(list.children).indexOf(activeItem) : -1;
+  list.replaceChildren();
 
   if (!visible.length) {
     empty.classList.remove('hidden');
@@ -246,7 +254,7 @@ async function refresh() {
           <button type="button" class="star-btn${lit ? ' lit' : ''}" data-act="star"
             title="${lit ? '取消星标' : '加星标'}" aria-label="${lit ? '取消星标' : '加星标'}"
             aria-pressed="${lit ? 'true' : 'false'}">${lit ? '★' : '☆'}</button>
-          <p class="title" title="${escapeHtml(title)}">${escapeHtml(title)}</p>
+          <button type="button" class="title" data-act="open" title="${escapeHtml(title)}">${escapeHtml(title)}</button>
         </div>
         <div class="url-row">
           <p class="url" title="${escapeHtml(item.url)}">${escapeHtml(shortUrl(item.url))}</p>
@@ -255,15 +263,23 @@ async function refresh() {
         </div>
       </div>
       <div class="item-actions">
-        <button type="button" class="drag-handle" data-act="drag" title="拖动排序"
-          aria-label="拖动排序">
+        <button type="button" class="drag-handle" data-act="drag" title="拖动排序，或按上下方向键"
+          aria-label="调整顺序" aria-keyshortcuts="ArrowUp ArrowDown">
           <span class="grip" aria-hidden="true"></span>
         </button>
-        <button type="button" class="icon-btn delete" data-act="del" title="删除">×</button>
+        <button type="button" class="icon-btn delete" data-act="del" title="删除" aria-label="删除条目">×</button>
       </div>
     `;
     list.appendChild(li);
   });
+
+  if (focusedId && document.activeElement === document.body) {
+    const sameItem = Array.from(list.children).find((item) => item.dataset.id === focusedId);
+    const target = sameItem?.querySelector(`[data-act="${focusedAction}"]`)
+      || list.children[Math.min(focusIndex, list.children.length - 1)]?.querySelector('[data-act="open"]')
+      || document.querySelector('.tab[aria-selected="true"]');
+    target?.focus({ preventScroll: Boolean(sameItem) });
+  }
 
   $('btnOpenNext').disabled = u === 0;
   $('btnFill').disabled = u === 0 || activeCount >= maxActiveTabs;
@@ -291,19 +307,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  $('tabUnread').addEventListener('click', async () => {
-    setView('unread');
+  const tablist = document.querySelector('.tabs');
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  tablist.addEventListener('click', async (event) => {
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    setView(tab.dataset.view);
     await refresh();
   });
 
-  $('tabStarred').addEventListener('click', async () => {
-    setView('starred');
-    await refresh();
-  });
-
-  $('tabHistory').addEventListener('click', async () => {
-    setView('history');
-    await refresh();
+  tablist.addEventListener('keydown', (event) => {
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const nextIndex = {
+      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    }[event.key];
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    tabs[nextIndex].focus();
+    tabs[nextIndex].click();
   });
 
   $('btnOpenNext').addEventListener('click', async () => {
@@ -355,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = e.target.closest('.item');
     if (!item) return;
 
-    if (btn) {
+    if (btn && btn.dataset.act !== 'open') {
       e.preventDefault();
       e.stopPropagation();
       const id = item.dataset.id;
@@ -404,6 +429,23 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {
       // popup closed
     }
+  });
+
+  $('queueList').addEventListener('keydown', async (event) => {
+    const handle = event.target.closest('.drag-handle');
+    const delta = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (!handle || !delta || isDragging) return;
+    event.preventDefault();
+    const item = handle.closest('.item');
+    const items = listItems();
+    const toIndex = items.indexOf(item) + delta;
+    if (toIndex < 0 || toIndex >= items.length) return;
+    await send('reorderItem', {
+      id: item.dataset.id, toIndex, view: currentView, amongStarred: currentView === 'starred'
+    });
+    await refresh();
+    const focused = document.activeElement;
+    if (focused.matches('.drag-handle')) focused.scrollIntoView({ block: 'nearest' });
   });
 
   // --- Pointer drag reorder (custom ghost + blue insert line) ---
@@ -508,6 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
     grabOffsetY = e.clientY - itemRect.top;
 
     ghostEl = item.cloneNode(true);
+    ghostEl.inert = true;
     ghostEl.classList.add('drag-ghost');
     ghostEl.classList.remove('dragging', 'drop-before', 'drop-after', 'shift-up', 'shift-down');
     ghostEl.style.width = `${itemRect.width}px`;
