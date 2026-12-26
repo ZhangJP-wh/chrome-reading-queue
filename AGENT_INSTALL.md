@@ -29,6 +29,8 @@ If a user pastes https://github.com/ZhangJP-wh/chrome-reading-queue and asks you
 - Prefer ZIP download for non-technical users.
 - Do **not** promise a tab-strip (browser tab bar) context menu — Chrome/Edge APIs cannot add items there.
 
+For unpacked updates, replace files in place and reload the extension at chrome://extensions. Verify the popup opens at full width and long lists scroll with the footer visible.
+
 ## Optional smoke test / 可选冒烟
 
 1. Open any page with links → right-click a link → 「加入阅读队列」→ popup shows the item (title may be the visible card text).
