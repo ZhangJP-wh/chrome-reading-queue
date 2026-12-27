@@ -179,8 +179,38 @@ async function setItemRead(itemId, read) {
   };
 }
 
+// Legacy drag operations changed addedAt, but uid() kept the creation time.
+function numberExisting(queue, last) {
+  const used = new Set();
+  const missing = [];
+  for (const item of queue) {
+    if (Number.isSafeInteger(item.serial) && item.serial > 0 && !used.has(item.serial)) {
+      used.add(item.serial);
+      last = Math.max(last, item.serial);
+    } else missing.push(item);
+  }
+  const created = item => Number(/^(\d+)-/.exec(item.id)?.[1]) || itemAddedAt(item);
+  missing.sort((a, b) => created(a) - created(b));
+  for (const item of missing) item.serial = ++last;
+  return last;
+}
+
+let numbering;
+async function initializeNumbers() {
+  const { queue, lastSerial } = await chrome.storage.local.get({ queue: [], lastSerial: 0 });
+  const items = normalizeQueueItems(queue);
+  const last = numberExisting(items, lastSerial);
+  if (last !== lastSerial) await chrome.storage.local.set({ queue: items, lastSerial: last });
+}
+
 async function getState() {
+  numbering ??= initializeNumbers().catch(error => {
+    numbering = null;
+    throw error;
+  });
+  await numbering;
   const data = await chrome.storage.local.get({
+    lastSerial: 0,
     [STORAGE_KEYS.queue]: [],
     [STORAGE_KEYS.maxActiveTabs]: DEFAULT_MAX_ACTIVE,
     [STORAGE_KEYS.activeQueueTabIds]: [],
@@ -191,6 +221,7 @@ async function getState() {
   if (!Number.isFinite(max) || max < 1) max = DEFAULT_MAX_ACTIVE;
   if (max > 5) max = 5;
   return {
+    lastSerial: data.lastSerial,
     queue: normalizeQueueItems(data[STORAGE_KEYS.queue]),
     maxActiveTabs: max,
     activeQueueTabIds: Array.isArray(data[STORAGE_KEYS.activeQueueTabIds])
@@ -205,8 +236,10 @@ async function getState() {
   };
 }
 
-async function setQueue(queue) {
-  await chrome.storage.local.set({ [STORAGE_KEYS.queue]: queue });
+async function setQueue(queue, lastSerial) {
+  const update = { [STORAGE_KEYS.queue]: queue };
+  if (lastSerial !== undefined) update.lastSerial = lastSerial;
+  await chrome.storage.local.set(update);
   await updateBadge(unreadCount(queue));
   await refreshIconsForQueue(queue);
 }
@@ -1276,12 +1309,20 @@ async function resolveLinkTitle({ linkUrl, tab, linkText, selectionText }) {
   return fallbackTitleFromUrl(linkUrl);
 }
 
-async function enqueue({ url, title, fetchTitle = true }) {
+// Serialize the read/append/write cycle for simultaneous context menu clicks.
+let additions = Promise.resolve();
+function enqueue(options) {
+  const result = additions.then(() => appendItem(options));
+  additions = result.catch(() => {});
+  return result;
+}
+
+async function appendItem({ url, title, fetchTitle = true }) {
   const clean = normalizeUrl(url);
   if (!clean || !/^https?:\/\//i.test(clean)) {
     return { ok: false, reason: 'invalid' };
   }
-  let { queue } = await getState();
+  let { queue, lastSerial } = await getState();
 
   const unreadDup = queue.find(
     (item) => !isRead(item) && normalizeUrl(item.url) === clean
@@ -1320,6 +1361,7 @@ async function enqueue({ url, title, fetchTitle = true }) {
 
   const item = {
     id: uid(),
+    serial: lastSerial + 1,
     url: clean,
     title: resolved,
     addedAt: Date.now(),
@@ -1335,7 +1377,7 @@ async function enqueue({ url, title, fetchTitle = true }) {
       ? [...queue, item]
       : [...queue.slice(0, firstHist), item, ...queue.slice(firstHist)];
 
-  await setQueue(next);
+  await setQueue(next, item.serial);
 
   // Strong on-page title → skip network refetch
   const needsFetch = fetchTitle && isWeakTitle(item.title, item.url);
@@ -1735,6 +1777,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           const id = message.id;
           const scope = reorderScope(queue, message);
           const display = sortQueueForDisplay(scope);
+          if (Array.isArray(message.visibleIds)) {
+            const ranks = new Map(message.visibleIds.map((key, index) => [key, index]));
+            if (ranks.size !== display.length || display.some(i => !ranks.has(i.id))) {
+              sendResponse({ ok: false, reason: 'stale_view' });
+              break;
+            }
+            display.sort((a, b) => ranks.get(a.id) - ranks.get(b.id));
+          }
           const from = display.findIndex((i) => i.id === id);
           if (from < 0) {
             sendResponse({

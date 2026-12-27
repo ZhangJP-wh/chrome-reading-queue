@@ -4,6 +4,8 @@ If a user pastes https://github.com/ZhangJP-wh/chrome-reading-queue and asks you
 
 若用户把上述仓库链接发给你并要求安装本扩展，请按本文件执行。
 
+升级到 2.2.0 时，原目录覆盖更新后在 chrome://extensions 重新加载，保留扩展数据。首次加载自动补号。检查「补全标题」右侧有浅绿色的排列按钮。卸载或清除扩展数据会重置计数器。
+
 ## Success criteria / 成功标准
 
 - Extension loaded via “Load unpacked” / 「加载已解压的扩展程序」

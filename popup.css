@@ -234,6 +234,16 @@ body {
   background: #cbd5e1;
 }
 
+.btn.shuffle {
+  background: #dcfce7;
+  border-color: #86dca8;
+  color: #166534;
+}
+
+.btn.shuffle:hover {
+  background: #bbf7d0;
+}
+
 .btn.danger {
   color: var(--danger);
   border-color: #fecaca;

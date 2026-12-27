@@ -111,6 +111,34 @@ let pollTimer = null;
 /** @type {'unread' | 'starred' | 'history'} */
 let currentView = 'unread';
 
+function orderKey() {
+  return 'displayOrder:' + currentView;
+}
+
+function shuffleIds(ids) {
+  const original = ids.slice();
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  if (ids.length > 1 && ids.every((id, i) => id === original[i])) ids.push(ids.shift());
+  return ids;
+}
+
+function applyOrder(items) {
+  const mode = localStorage.getItem(orderKey());
+  const random = mode && mode !== 'serial';
+  $('btnShuffle').textContent = random ? '顺序排列' : '随机排列';
+  if (random) {
+    const ranks = new Map(JSON.parse(mode).map((id, index) => [id, index]));
+    items.sort((a, b) => (ranks.get(a.id) ?? -1) - (ranks.get(b.id) ?? -1));
+    const updated = JSON.stringify(items.map(item => item.id));
+    if (updated !== mode) localStorage.setItem(orderKey(), updated);
+  } else if (mode === 'serial') {
+    items.sort((a, b) => b.serial - a.serial);
+  }
+}
+
 function setView(view) {
   currentView =
     view === 'starred' || view === 'history' ? view : 'unread';
@@ -218,6 +246,7 @@ async function refresh() {
   // getState returns display order: newest addedAt first within unread, then history.
   // Each tab shows one slice of that order.
   const visible = visibleItems(queue);
+  applyOrder(visible);
 
   const list = $('queueList');
   const empty = $('emptyHint');
@@ -254,7 +283,7 @@ async function refresh() {
           <button type="button" class="star-btn${lit ? ' lit' : ''}" data-act="star"
             title="${lit ? '取消星标' : '加星标'}" aria-label="${lit ? '取消星标' : '加星标'}"
             aria-pressed="${lit ? 'true' : 'false'}">${lit ? '★' : '☆'}</button>
-          <button type="button" class="title" data-act="open" title="${escapeHtml(title)}">${escapeHtml(title)}</button>
+          <button type="button" class="title" data-act="open" title="${escapeHtml(title)}">${item.serial}. ${escapeHtml(title)}</button>
         </div>
         <div class="url-row">
           <p class="url" title="${escapeHtml(item.url)}">${escapeHtml(shortUrl(item.url))}</p>
@@ -294,6 +323,29 @@ async function refresh() {
 
 document.addEventListener('DOMContentLoaded', () => {
   let isDragging = false;
+
+  $('btnShuffle').addEventListener('click', async () => {
+    const mode = localStorage.getItem(orderKey());
+    const ids = listItems().map(el => el.dataset.id);
+    localStorage.setItem(orderKey(), mode && mode !== 'serial'
+      ? 'serial' : JSON.stringify(shuffleIds(ids)));
+    await refresh();
+    $('queueList').scrollTop = 0;
+  });
+
+  async function reorder(id, toIndex) {
+    const key = orderKey();
+    const mode = localStorage.getItem(key);
+    const visibleIds = listItems().map(el => el.dataset.id);
+    if (mode && mode !== 'serial') {
+      visibleIds.splice(visibleIds.indexOf(id), 1);
+      visibleIds.splice(toIndex, 0, id);
+      localStorage.setItem(key, JSON.stringify(visibleIds));
+      return;
+    }
+    const result = await send('reorderItem', { id, toIndex, view: currentView, visibleIds });
+    if (result?.ok) localStorage.removeItem(key);
+  }
 
   setView('unread');
   refresh().then(() => {
@@ -440,9 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const items = listItems();
     const toIndex = items.indexOf(item) + delta;
     if (toIndex < 0 || toIndex >= items.length) return;
-    await send('reorderItem', {
-      id: item.dataset.id, toIndex, view: currentView, amongStarred: currentView === 'starred'
-    });
+    await reorder(item.dataset.id, toIndex);
     await refresh();
     const focused = document.activeElement;
     if (focused.matches('.drag-handle')) focused.scrollIntoView({ block: 'nearest' });
@@ -598,12 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return;
     }
-    await send('reorderItem', {
-      id: sourceId,
-      toIndex,
-      view: currentView,
-      amongStarred: currentView === 'starred'
-    });
+    await reorder(sourceId, toIndex);
     try {
       await refresh();
     } catch {

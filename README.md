@@ -5,7 +5,7 @@ Chrome / Edge 扩展：右键把**链接**或**当前页面**加入阅读队列�
 Chrome / Edge extension: right-click a **link** or the **current page** into a reading queue; closing a queue tab opens the next one so you don’t open dozens of tabs at once.
 
 **仓库 / Repo:** https://github.com/ZhangJP-wh/chrome-reading-queue  
-**版本 / Version:** **2.1.11**（见 `manifest.json`）
+**版本 / Version:** **2.2.0**（见 `manifest.json`）
 
 ### 一句话场景 / What it’s for
 
@@ -163,6 +163,12 @@ README / 仓库配图勿使用真实浏览记录；演示图须脱敏或虚构�
 Do not use real browsing history in README/repo screenshots; demos must be redacted or fictional.
 
 ---
+
+## 2.2.0
+
+- 标题前显示固定序号。已有任务按创建时间补号，删除或清空后继续递增。标星、已读切换、补标题和拖动均保留原号。
+- 点击「补全标题」右边的「随机排列」打乱当前页签，再点「顺序排列」按序号从大到小显示。各页签独立记住排列，随机状态下拖动只调整显示。「打开下一个」仍按原规则执行。
+- Permanent task numbers and per-tab shuffle. Toggle again to show highest numbers first.
 
 ## 2.1.11
 
